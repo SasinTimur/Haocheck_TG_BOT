@@ -18,11 +18,23 @@ from aiogram.types import (
     InlineKeyboardMarkup, InlineKeyboardButton,
 )
 from dotenv import load_dotenv
+import os
 
 # --- Load env ---
-load_dotenv()
+load_dotenv()  # локальный .env для запуска на ПК, переменные Fly это не портит
+
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-MANAGER_CHAT_ID = int(os.getenv("MANAGER_CHAT_ID", "0"))
+MANAGER_CHAT_ID_RAW = os.getenv("MANAGER_CHAT_ID")
+
+# Отладка: один раз при старте увидим в логах, что реально прочиталось
+print("ENV DEBUG: BOT_TOKEN is set:", bool(BOT_TOKEN), "MANAGER_CHAT_ID_RAW:", repr(MANAGER_CHAT_ID_RAW))
+
+try:
+    MANAGER_CHAT_ID = int(MANAGER_CHAT_ID_RAW) if MANAGER_CHAT_ID_RAW else 0
+except ValueError:
+    print("ENV DEBUG: bad MANAGER_CHAT_ID_RAW:", repr(MANAGER_CHAT_ID_RAW))
+    MANAGER_CHAT_ID = 0
+
 RATE_LIMIT_SECONDS = int(os.getenv("RATE_LIMIT_SECONDS", "3"))
 STOPWORDS_FILE = os.getenv("STOPWORDS_FILE", "stopwords.txt")
 OFFER_URL = os.getenv("OFFER_URL", "https://example.com/offer.html")
@@ -32,8 +44,11 @@ GOOGLE_SHEETS_ENABLED = os.getenv("GOOGLE_SHEETS_ENABLED", "false").lower() == "
 GS_CREDENTIALS_JSON = os.getenv("GOOGLE_SHEETS_CREDENTIALS_JSON", "./service_account.json")
 GS_SPREADSHEET_NAME = os.getenv("GOOGLE_SHEETS_SPREADSHEET_NAME", "HaoCheck Leads")
 
+# ВРЕМЕННО: только логируем проблему, НЕ падаем
 if not BOT_TOKEN or MANAGER_CHAT_ID == 0:
-    raise RuntimeError("Set BOT_TOKEN and MANAGER_CHAT_ID in .env")
+    print("ENV ERROR: BOT_TOKEN or MANAGER_CHAT_ID not configured correctly")
+    # НИКАКОГО raise здесь нет!
+
 
 # --- Optional Google Sheets ---
 gs = None
